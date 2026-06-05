@@ -1,0 +1,66 @@
+services:
+  # ----- DATABASE (image #1) -----
+  db:
+    image: postgres:16-alpine
+    container_name: afl2-db
+    environment:
+      POSTGRES_USER: appuser
+      POSTGRES_PASSWORD: apppassword
+      POSTGRES_DB: appdb
+    volumes:
+      - db_data:/var/lib/postgresql/data   # docker volume (data persisten)
+    networks:
+      - app_network
+
+  # ----- WEB INSTANCE 1 (image #2, di-build dari Dockerfile) -----
+  web1:
+    build: ./app
+    container_name: afl2-web1
+    environment:
+      INSTANCE_NAME: web1
+      DB_HOST: db
+      DB_USER: appuser
+      DB_PASSWORD: apppassword
+      DB_NAME: appdb
+    depends_on:
+      - db
+    networks:
+      - app_network
+
+  # ----- WEB INSTANCE 2 (instance kedua untuk load balancing) -----
+  web2:
+    build: ./app
+    container_name: afl2-web2
+    environment:
+      INSTANCE_NAME: web2
+      DB_HOST: db
+      DB_USER: appuser
+      DB_PASSWORD: apppassword
+      DB_NAME: appdb
+    depends_on:
+      - db
+    networks:
+      - app_network
+
+  # ----- LOAD BALANCER (Nginx) -----
+  loadbalancer:
+    image: nginx:alpine
+    container_name: afl2-lb
+    ports:
+      - "8080:80"   # akses aplikasi di http://localhost:8080
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - web1
+      - web2
+    networks:
+      - app_network
+
+# Docker network (semua service berkomunikasi di network ini)
+networks:
+  app_network:
+    driver: bridge
+
+# Docker volume
+volumes:
+  db_data:

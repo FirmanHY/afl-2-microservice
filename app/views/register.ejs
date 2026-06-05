@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Register</title>
+</head>
+<body>
+  <h1>Register</h1>
+  <% if (error) { %>
+    <p style="color:red;"><%= error %></p>
+  <% } %>
+  <form method="POST" action="/register">
+    <p>Username: <input type="text" name="username" required></p>
+    <p>Password: <input type="password" name="password" required></p>
+    <p>Confirm Password: <input type="password" name="confirm_password" required></p>
+    <button type="submit">Register</button>
+  </form>
+  <p>Sudah punya akun? <a href="/login">Login di sini</a></p>
+  <hr>
+  <small>Dilayani oleh instance: <%= instance %></small>
+</body>
+</html>
